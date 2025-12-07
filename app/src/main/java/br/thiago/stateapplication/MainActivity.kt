@@ -43,6 +43,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         setContent {
+            var quantity  by remember {
+                mutableIntStateOf(0)
+
+            }
+
+            //    var name by remember { mutableStateOf("") }
+            var (name,onNameChange) = remember { mutableStateOf("") }
+            var (showData,onShowDataChange) = remember { mutableStateOf(false) }
+
             StateApplicationTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
@@ -57,11 +66,19 @@ class MainActivity : ComponentActivity() {
                         verticalArrangement = Arrangement.Center
                     ) {
 
-                        Order()
+                        Order(quantity = quantity){
+                            quantity += 1
+                        }
 
                         Spacer(modifier = Modifier.size(24.dp))
 
-                        UserData()
+                        UserData(
+                            quantity = quantity,
+                            name = name,
+                            onNameChange = onNameChange,
+                            showData = showData,
+                            onShowDataChange= onShowDataChange
+                        )
                     }
                 }
             }
@@ -71,8 +88,8 @@ class MainActivity : ComponentActivity() {
 
 
 @Composable
-fun Order() {
-    val quantity = remember { mutableIntStateOf(0) }
+fun Order(quantity:Int ,onQuantityChange: () -> Unit) {
+
 
     Row(
         modifier = Modifier
@@ -80,7 +97,7 @@ fun Order() {
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = "Avocados ${quantity.value}")
+        Text(text = "Avocados ${quantity}")
 
         Spacer(modifier = Modifier.size(16.dp))
 
@@ -88,17 +105,21 @@ fun Order() {
             imageVector = Icons.Default.Add,
             contentDescription = "Adicionar",
             modifier = Modifier.clickable {
-                quantity.value += 1
+                onQuantityChange()
             }
         )
     }
 }
 
 @Composable
-fun UserData() {
-//    var name by remember { mutableStateOf("") }
-    var (name,onNameChange) = remember { mutableStateOf("") }
-    var showData by remember { mutableStateOf(false) }
+fun UserData(
+    quantity: Int,
+    name: String,
+    onNameChange: (String) -> Unit,
+    showData: Boolean,
+    onShowDataChange: (Boolean) -> Unit
+
+) {
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -121,7 +142,7 @@ fun UserData() {
 
             Button(
                 onClick = {
-                    showData = true
+                    onShowDataChange.invoke(true)
                 },
                 enabled = name.isNotBlank()
             ) {
@@ -131,8 +152,8 @@ fun UserData() {
             Spacer(modifier = Modifier.size(16.dp))
 
             Button(onClick = {
-                name = ""
-                showData = false
+                onNameChange.invoke("")
+                onShowDataChange.invoke(false)
             }, enabled = name.isNotBlank()) {
                 Text("Reset")
             }
@@ -140,7 +161,7 @@ fun UserData() {
 
         if (showData) {
             Spacer(modifier = Modifier.size(16.dp))
-            Text(text = name)
+        Text(text = "Your order is $quantity avocados and your name is $name")
         }
     }
 }
@@ -149,7 +170,10 @@ fun UserData() {
 @Composable
 fun OrderPreview() {
     StateApplicationTheme {
-        Order()
+        Order(
+            quantity = 0,
+            onQuantityChange = {}
+        )
     }
 }
 
@@ -157,6 +181,12 @@ fun OrderPreview() {
 @Composable
 fun UserDataPreview() {
     StateApplicationTheme {
-        UserData()
+        UserData(
+            quantity = 0,
+            name = "",
+            onNameChange = {},
+            showData = false,
+            onShowDataChange = {}
+        )
     }
 }
